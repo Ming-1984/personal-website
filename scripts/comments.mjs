@@ -2,9 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, openSync, closeSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
-import { root } from './site.mjs';
+import { isCommandEntry, root } from './site.mjs';
 
 export function compose(args, options = {}) {
   const result = spawnSync('docker', ['compose', '--env-file', '.env', ...args], {
@@ -65,6 +64,6 @@ async function main() {
     default: throw new Error('Usage: npm run comments:status|comments:backup|comments:restore -- file --database new_database');
   }
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isCommandEntry(import.meta.url)) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

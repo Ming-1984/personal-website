@@ -53,7 +53,7 @@ test('isolated Waline: submit, moderate, notify, back up and restore', { timeout
           const { HTML } = await (await fetch(`${mailbox}/message/${message.ID}`)).json();
           const $ = load(HTML);
           const links = $('a[href]').map((_, a) => $(a).attr('href')).get();
-          assert.ok(links.includes(`http://127.0.0.1:1313/personal-website${url}#${commentId}`),
+          assert.ok(links.includes(`http://127.0.0.1:1313/qiming-log${url}#${commentId}`),
             'Notification links to the comment under the deployed site path');
           return;
         }

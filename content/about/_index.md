@@ -26,7 +26,7 @@ hiddenInRss: true
 ## 找到我
 
 - [GitHub](https://github.com/Ming-1984)
-- [通过 GitHub Discussions 交流](https://github.com/Ming-1984/personal-website/discussions)
+- [通过 GitHub Discussions 交流](https://github.com/Ming-1984/qiming-log/discussions)
 - [订阅文章](../subscribe/)
 
 > 追寻内容大于形式的创造，渺小与宏观的共振。
