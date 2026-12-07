@@ -69,8 +69,6 @@ params:
   images: ["images/social-card.png"]
   label:
     text: "骐铭"
-    icon: "/images/qiming-avatar.jpg"
-    iconHeight: 38
   defaultTheme: light
   disableThemeToggle: false
   hideFooter: true
