@@ -26,7 +26,9 @@ npm run dev
 hugo new content posts/my-new-article.md
 ```
 
-按 [archetypes/posts.md](archetypes/posts.md) 填写标题、日期、摘要、描述和标签，审核后将 `draft` 改为 `false`。首页最多展示 3 篇 `featured: true` 的文章，按 `featuredOrder` 排序。现有文章地址保持不变。
+按 [archetypes/posts.md](archetypes/posts.md) 填写标题、发布日期、摘要、描述和标签。标题由模板渲染，正文从首段或二级标题开始。预览时检查手机上的首屏和目录，核对引文、时间与署名。私密草稿应留在本地，公开仓库里的 Markdown 可直接阅读。
+
+审核后将 `draft` 改为 `false`，文章会进入归档、搜索和 RSS。首页按发布日期展示最近 3 篇文章，同时按 `featuredOrder` 展示最多 3 篇 `featured: true` 的代表作和各自摘要。适合顺序阅读的文章可以编入[主题导读](content/topics.md)，用 Hugo 的 `relref` 链接原文。修订时更新 `lastmod` 并沿用原网址。
 
 引用外部事实时附上原始来源并区分个人观点。不要将内部文档或未经审核的素材直接放进 `content/`。旧批量导入和内容重写脚本已退役；构建、检查和资源生成不会重写文章。
 

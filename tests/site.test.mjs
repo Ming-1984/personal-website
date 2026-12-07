@@ -25,10 +25,14 @@ before(() => {
   // An extra published post and a draft ensure the checks follow content, not a
   // historical fixed count, and that private drafts never leak to feeds/search.
   mkdirSync(path.join(content, 'posts/regression'), { recursive: true });
-  writeFileSync(path.join(content, 'posts/regression/new-post.md'), '---\ntitle: Regression published\ndate: 2026-12-01T10:00:00+08:00\nlastmod: 2026-12-01T10:00:00+08:00\ndescription: A published regression fixture.\nsummary: A concise summary.\ndraft: false\n---\n\nPublished fixture.\n');
+  writeFileSync(path.join(content, 'posts/regression/new-post.md'), '---\ntitle: Regression published\ndate: 2026-12-01T10:00:00+08:00\nlastmod: 2026-12-01T10:00:00+08:00\ndescription: A published regression fixture.\nsummary: A concise summary.\nwalinePath: /personal-website/posts/legacy/\ndraft: false\n---\n\nPublished fixture.\n');
   writeFileSync(path.join(content, 'posts/regression/draft.md'), '---\ntitle: PRIVATE_DRAFT_CANARY\ndraft: true\n---\nSECRET_DRAFT_BODY\n');
-  for (const [prefix, newsletter, waline] of [['/', '', ''], ['/personal-website/', 'fixture-newsletter', 'https://comments.example.org']]) {
-    const dest = path.join(temp, prefix === '/' ? 'root' : 'subpath');
+  for (const [name, prefix, newsletter, waline] of [
+    ['root', '/', '', ''],
+    ['root-comments', '/', '', 'https://comments.example.org'],
+    ['subpath', '/personal-website/', 'fixture-newsletter', 'https://comments.example.org'],
+  ]) {
+    const dest = path.join(temp, name);
     const base = `https://site.example.org${prefix}`;
     const env = siteEnvironment({ ...process.env,
       BUTTONDOWN_USERNAME: newsletter, HUGO_PARAMS_NEWSLETTER_BUTTONDOWNUSERNAME: '',
@@ -102,6 +106,17 @@ test('homepage, subscription and comments adapt to configuration', () => {
   for (const { dest, prefix, newsletter, waline } of builds) {
     const home = load(readFileSync(path.join(dest, 'index.html'), 'utf8'));
     assert.equal(home('.selected-note').length, Math.min(3, featured.length));
+    for (const entry of home('.selected-note').toArray()) {
+      assert.equal(home(entry).find('a').length, 1);
+      assert.ok(home(entry).find('p').text().trim());
+    }
+    const latest = home('.recent-notes time').map((_, el) => home(el).attr('datetime')).get();
+    assert.equal(latest.length, 3);
+    assert.deepEqual(latest, [...latest].sort().reverse());
+    const topics = load(readFileSync(path.join(dest, 'topics/index.html'), 'utf8'));
+    assert.equal(topics('main #organizations, main #choices').length, 2);
+    assert.ok(topics('main ol a').length >= 5);
+    assert.equal(topics('#waline').length, 0);
     assert.ok(home(`a[href="${prefix}subscribe/"]`).length > 0);
     assert.match(home('meta[property="og:image"]').attr('content'), /social-card\.png$/);
     const schema = JSON.parse(home('script[type="application/ld+json"]').text());
@@ -113,10 +128,23 @@ test('homepage, subscription and comments adapt to configuration', () => {
     for (const file of files(path.join(dest, 'posts'), '.html')) {
       const html = readFileSync(file, 'utf8');
       if (!html.includes('class="post-single"') && !html.includes('class=post-single')) continue;
-      assert.equal(load(html)('#waline').length, waline ? 1 : 0);
+      const post = load(html);
+      assert.equal(post('main h1').length, 1, file);
+      assert.equal(post('#waline').length, waline ? 1 : 0);
+      if (waline) {
+        const canonicalPath = new URL(post('link[rel="canonical"]').attr('href')).pathname;
+        const expected = canonicalPath.endsWith('/regression/new-post/')
+          ? '/personal-website/posts/legacy/' : '/' + canonicalPath.slice(prefix.length);
+        const init = post('script[type="module"]').text();
+        const key = /\bpath:\s*["']([^"']+)["']/.exec(init)?.[1];
+        assert.equal(key, expected, file);
+      }
     }
     const search = load(readFileSync(path.join(dest, 'search/index.html'), 'utf8'));
     assert.match(search('meta[name="robots"]').attr('content'), /noindex/);
+    assert.ok(search(`main a[href="${prefix}posts/"]`).length > 0);
+    const sitemap = new XMLParser().parse(readFileSync(path.join(dest, 'sitemap.xml'), 'utf8'));
+    assert.ok(sitemap.urlset.url.every(item => new URL(item.loc).pathname !== prefix + 'search/'));
   }
 });
 

@@ -2,7 +2,7 @@
   --theme: #f5f5f3;
   --entry: #f5f5f3;
   --primary: #151515;
-  --secondary: #727272;
+  --secondary: #60605d;
   --tertiary: #d8d8d4;
   --content: #292929;
   --code-block-bg: #eeeeeb;
@@ -59,8 +59,8 @@ body {
   grid-template-columns: minmax(0, 1fr) 104px;
   gap: 48px;
   align-items: center;
-  min-height: 300px;
-  padding: 32px 0 42px;
+  min-height: 270px;
+  padding: 32px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -118,6 +118,17 @@ body {
   border-radius: 50%;
 }
 
+.home-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 72px);
+  margin-top: 32px;
+}
+
+.home-reading section:only-child {
+  grid-column: 1 / -1;
+}
+
 .section-heading-row {
   display: flex;
   align-items: baseline;
@@ -141,50 +152,66 @@ body {
 }
 
 .section-link:hover,
-.selected-note h3 a:hover,
-.selected-note-arrow:hover,
 .personal-button:hover {
   color: var(--primary);
 }
 
-.selected-notes-list {
-  margin-top: 0;
+.selected-note,
+.recent-notes li {
+  position: relative;
+  border-bottom: 1px solid var(--border);
 }
 
 .selected-note {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr) 20px;
-  gap: 16px;
-  align-items: baseline;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
 }
 
 .selected-note h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.5;
 }
 
-.selected-note h3 a {
-  color: var(--primary);
-  text-decoration: none;
+.selected-note p {
+  margin: 6px 0 0;
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.7;
 }
 
-.selected-note-meta {
+.recent-notes {
+  list-style: none;
   margin: 0;
+  padding: 0;
+}
+
+.recent-notes li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.recent-notes time {
   color: var(--secondary);
   font-size: 12px;
-  line-height: 1.5;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.selected-note-arrow {
-  color: var(--secondary);
-  text-align: right;
-  text-decoration: none;
+.selected-note a::after,
+.recent-notes li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.selected-note:hover a,
+.recent-notes li:hover a,
+.section-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .post-title {
@@ -211,6 +238,14 @@ body {
 .post-entry:hover {
   transform: none;
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-entry,
+  .post-entry:focus-within {
+    transition: none;
+    transform: none;
+  }
 }
 
 .subscribe-page {
@@ -374,10 +409,14 @@ body {
     height: 54px;
   }
 
-  .selected-note {
-    grid-template-columns: 80px minmax(0, 1fr) 16px;
-    gap: 8px;
-    padding: 12px 0;
+  .home-reading {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 22px;
+  }
+
+  .selected-note h3 {
+    font-size: 18px;
   }
 
   .post-content {

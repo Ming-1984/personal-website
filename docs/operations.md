@@ -52,8 +52,14 @@ Mailpit 成功只能证明集成流程。QQ SMTP 必须使用真实配置做一�
 
 ## 公开后端和 Pages
 
-服务器部署 Waline / PostgreSQL，数据库保持内部网络隔离，Waline 放在 HTTPS 反向代理后。更新 `WALINE_SITE_URL`、`WALINE_BROWSER_URL`（外部 HTTPS 地址）和 `WALINE_SECURE_DOMAINS`，安全域名同时包含站点和评论域名。
+服务器部署 Waline / PostgreSQL，数据库保持内部网络隔离，Waline 放在 HTTPS 反向代理后。`WALINE_BROWSER_URL` 填评论服务的外部 HTTPS 地址，`WALINE_SECURE_DOMAINS` 包含站点和评论服务的主机名。
 
-完成管理员、SMTP 和恢复演练后，才为 Pages 配置公开 `WALINE_URL`。密钥只在后端 secret store。仓库开源不自动代表线上部署；先开启 Pages 的 GitHub Actions source，再手动运行部署工作流。
+Waline 按文章相对于站点首页的路径识别评论，例如 `/posts/my-article/`。根域和 Pages 项目子路径使用同一标识。后端 `WALINE_SITE_URL` 填完整站点地址并省略末尾斜杠，例如 `https://ming-1984.github.io/personal-website`。Waline 将这个地址、评论标识和 `#评论ID` 拼成通知链接。换域名时同步更新后端地址，并从一封测试通知打开文章核对定位。
+
+如果某篇文章已有评论使用其他标识，可在恢复副本中核对旧标识，并在该文 front matter 填 `walinePath: "/personal-website/posts/my-article/"`，逐字保留原路径、编码和末尾斜杠。部署前检查旧标识拼出的邮件地址。例如站点地址与旧标识都含 `/personal-website` 时，链接会重复该前缀。此时须为拼出的地址配置通往原文的重定向，并测试邮件定位。
+
+完成管理员、SMTP 和恢复演练后，再为 Pages 配置公开 `WALINE_URL`。密钥保存在后端 secret store。首次上线由所有者将 Pages 的 Source 设为 GitHub Actions。在 Settings → Environments → `github-pages` 的 Deployment branches and tags 选择 Selected branches and tags，只添加 Branch `main`。这个环境规则由 GitHub 执行，分支中的工作流修改无法改变它。由所有者从 Actions 对已审核合并的 `main` 手动运行部署。
+
+如需在 GitHub 环境层也逐次审批发布，可将 Required reviewers 设为 `Ming-1984`，允许所有者审批自己发起的部署，并关闭管理员绕过。配置后在环境设置中核对生效的分支和审批人。
 
 没有 `WALINE_URL` 时不加载评论客户端，没有 newsletter 用户名时保留 RSS。自定义域名从 Pages 的实际配置生成 canonical、RSS 和资源地址。
