@@ -1,0 +1,20 @@
+#search-status:not(:empty) {
+  margin-top: 0.75rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.searchResults:empty {
+  margin: 0;
+}
+
+.searchResults li {
+  display: block;
+  padding: 0;
+}
+
+.searchResults a {
+  display: block;
+  padding: 10px 15px;
+  border-radius: inherit;
+}

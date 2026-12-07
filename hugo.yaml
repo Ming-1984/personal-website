@@ -19,7 +19,7 @@ cascade:
       comments: false
       hidemeta: true
     target:
-      path: "{about,projects,privacy,subscribe,search,archives}"
+      path: "{/about,/projects,/privacy,/subscribe,/search,/archives,/topics}"
 
 taxonomies:
   category: categories
@@ -38,8 +38,8 @@ menu:
       url: posts/
       weight: 10
     - identifier: topics
-      name: 主题
-      url: tags/
+      name: 主题导读
+      url: topics/
       weight: 20
     - identifier: archives
       name: 归档

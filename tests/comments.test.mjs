@@ -6,6 +6,7 @@ import { mkdtempSync, openSync, closeSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { load } from 'cheerio';
 import { root } from '../scripts/site.mjs';
 
 test('isolated Waline: submit, moderate, notify, back up and restore', { timeout: 240000 }, async () => {
@@ -43,22 +44,27 @@ test('isolated Waline: submit, moderate, notify, back up and restore', { timeout
     await api(`comment/${comment.objectId}`, 'PUT', { status: 'approved' }, login.token);
     const published = await api(`comment?path=${encodeURIComponent(url)}`);
     assert.equal(published.count, 1, 'Approved comments become public');
-    let messages;
-    for (let i = 0; i < 20; i++) {
-      messages = await (await fetch('http://127.0.0.1:18025/api/v1/messages')).json();
-      if (messages.total > 0) break;
-      await delay(500);
+    async function checkNotification(recipient, commentId) {
+      const mailbox = 'http://127.0.0.1:18025/api/v1';
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const { messages } = await (await fetch(`${mailbox}/messages`)).json();
+        const message = messages.find(m => m.To.some(to => to.Address === recipient));
+        if (message) {
+          const { HTML } = await (await fetch(`${mailbox}/message/${message.ID}`)).json();
+          const $ = load(HTML);
+          const links = $('a[href]').map((_, a) => $(a).attr('href')).get();
+          assert.ok(links.includes(`http://127.0.0.1:1313/personal-website${url}#${commentId}`),
+            'Notification links to the comment under the deployed site path');
+          return;
+        }
+        await delay(500);
+      }
+      assert.fail(`Expected notification for ${recipient}`);
     }
-    assert.ok(messages.total > 0, 'New-comment notification reaches Mailpit');
-    assert.ok(messages.messages.some(m => m.To.some(to => to.Address === 'owner@example.test')), 'Notification is sent to the configured author');
-    await api('comment', 'POST', { url, pid: comment.objectId, rid: comment.objectId,
+    await checkNotification('owner@example.test', comment.objectId);
+    const reply = await api('comment', 'POST', { url, pid: comment.objectId, rid: comment.objectId,
       comment: 'Administrator reply in the isolated acceptance test.' }, login.token);
-    for (let i = 0; i < 20; i++) {
-      messages = await (await fetch('http://127.0.0.1:18025/api/v1/messages')).json();
-      if (messages.messages.some(m => m.To.some(to => to.Address === 'reader@example.test'))) break;
-      await delay(500);
-    }
-    assert.ok(messages.messages.some(m => m.To.some(to => to.Address === 'reader@example.test')), 'Reply notification reaches the original reader');
+    await checkNotification('reader@example.test', reply.objectId);
     const dump = path.join(temp, 'waline.dump');
     const fd = openSync(dump, 'wx', 0o600);
     try { compose(['exec', '-T', 'waline-db', 'pg_dump', '-U', 'waline', '-d', 'waline', '-Fc'], { encoding: null, stdio: ['ignore', fd, 'pipe'] }); }

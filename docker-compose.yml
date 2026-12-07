@@ -51,7 +51,7 @@ services:
       SENDER_NAME: ${SENDER_NAME:-}
       AKISMET_KEY: "false"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8360/api/comment?path=%2F',{headers:{Origin:process.env.SITE_URL}}).then(async r=>{if(!r.ok||(await r.json()).errno!==0)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8360/api/comment?path=%2F',{headers:{Origin:new URL(process.env.SITE_URL).origin}}).then(async r=>{if(!r.ok||(await r.json()).errno!==0)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6

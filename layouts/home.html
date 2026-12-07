@@ -14,34 +14,49 @@
         <span>渺小与宏观的共振。</span>
       </p>
       <nav class="personal-actions" aria-label="个人网站">
-        <a class="personal-button personal-button-primary" href="{{ "posts/" | relURL }}">文章 <span aria-hidden="true">→</span></a>
-        <a class="personal-button personal-button-quiet" href="{{ "about/" | relURL }}">关于</a>
-        <a class="personal-button personal-button-quiet" href="{{ "subscribe/" | relURL }}">订阅更新</a>
+        <a class="personal-button personal-button-primary" href="{{ "topics/" | relURL }}">主题导读 <span aria-hidden="true">→</span></a>
+        <a class="personal-button" href="{{ "about/" | relURL }}">关于我</a>
       </nav>
     </div>
     <div class="personal-hero-portrait">
       {{- $avatar := resources.Get "images/qiming-avatar.jpg" -}}
       {{- $small := $avatar.Fill "88x88 webp" -}}
       {{- $large := $avatar.Fill "176x176 webp" -}}
-      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1x, {{ $large.RelPermalink }} 2x" alt="骐铭" width="88" height="88" fetchpriority="high">
+      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1x, {{ $large.RelPermalink }} 2x" alt="" width="88" height="88" fetchpriority="high">
     </div>
   </section>
 
-  <section class="selected-notes" aria-labelledby="selected-notes-title">
-    <div class="section-heading-row">
-      <h2 id="selected-notes-title">精选文章</h2>
-      <a class="section-link" href="{{ "posts/" | relURL }}">全部文章 <span aria-hidden="true">→</span></a>
-    </div>
-
-    <div class="selected-notes-list">
-      {{- range $post := $selected }}
+  <div class="home-reading">
+    {{- with $selected }}
+    <section aria-labelledby="selected-notes-title">
+      <div class="section-heading-row">
+        <h2 id="selected-notes-title">精选文章</h2>
+      </div>
+      {{- range . }}
       <article class="selected-note">
-        <time class="selected-note-meta" datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "2006.01.02" }}</time>
-        <h3><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a></h3>
-        <a class="selected-note-arrow" href="{{ $post.RelPermalink }}" aria-label="阅读：{{ $post.Title }}">→</a>
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{ with .Summary }}<p>{{ . | plainify }}</p>{{ end }}
       </article>
       {{- end }}
-    </div>
-  </section>
+    </section>
+    {{- end }}
+
+    {{- with first 3 $posts.ByDate.Reverse }}
+    <section aria-labelledby="recent-notes-title">
+      <div class="section-heading-row">
+        <h2 id="recent-notes-title">最近更新</h2>
+        <a class="section-link" href="{{ "posts/" | relURL }}">全部文章 <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="recent-notes" role="list">
+        {{- range . }}
+        <li>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </div>
 </div>
 {{ end }}

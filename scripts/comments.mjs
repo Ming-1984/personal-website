@@ -53,7 +53,8 @@ async function main() {
     }
     case 'status': {
       const url = (process.env.WALINE_BROWSER_URL || 'http://127.0.0.1:8360').replace(/\/$/, '');
-      const r = await fetch(`${url}/api/comment?path=%2F`, { headers: { Origin: process.env.WALINE_SITE_URL || 'http://127.0.0.1:1313' }, signal: AbortSignal.timeout(5000) });
+      const origin = new URL(process.env.WALINE_SITE_URL || 'http://127.0.0.1:1313').origin;
+      const r = await fetch(`${url}/api/comment?path=%2F`, { headers: { Origin: origin }, signal: AbortSignal.timeout(5000) });
       if (!r.ok || (await r.json()).errno !== 0) throw new Error('Waline API is unavailable.');
       const count = compose(['exec', '-T', 'waline-db', 'psql', '-U', process.env.WALINE_DB_USER || 'waline', '-d', process.env.WALINE_DB_NAME || 'waline', '-Atc', "SELECT count(*) FROM wl_users WHERE type='administrator'"]).stdout.trim();
       const required = ['AUTHOR_EMAIL', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SENDER_EMAIL'];
