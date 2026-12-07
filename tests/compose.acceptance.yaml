@@ -8,7 +8,7 @@ services:
     ports: !override
       - "127.0.0.1:18360:8360"
     environment:
-      SITE_URL: http://127.0.0.1:1313/personal-website
+      SITE_URL: http://127.0.0.1:1313/qiming-log
       SERVER_URL: http://127.0.0.1:18360
       SECURE_DOMAINS: 127.0.0.1,localhost
       SMTP_HOST: mailpit

@@ -25,12 +25,12 @@ before(() => {
   // An extra published post and a draft ensure the checks follow content, not a
   // historical fixed count, and that private drafts never leak to feeds/search.
   mkdirSync(path.join(content, 'posts/regression'), { recursive: true });
-  writeFileSync(path.join(content, 'posts/regression/new-post.md'), '---\ntitle: Regression published\ndate: 2026-12-01T10:00:00+08:00\nlastmod: 2026-12-01T10:00:00+08:00\ndescription: A published regression fixture.\nsummary: A concise summary.\nwalinePath: /personal-website/posts/legacy/\ndraft: false\n---\n\nPublished fixture.\n');
+  writeFileSync(path.join(content, 'posts/regression/new-post.md'), '---\ntitle: Regression published\ndate: 2026-12-01T10:00:00+08:00\nlastmod: 2026-12-01T10:00:00+08:00\ndescription: A published regression fixture.\nsummary: A concise summary.\nwalinePath: /archived-blog/posts/legacy/\ndraft: false\n---\n\nPublished fixture.\n');
   writeFileSync(path.join(content, 'posts/regression/draft.md'), '---\ntitle: PRIVATE_DRAFT_CANARY\ndraft: true\n---\nSECRET_DRAFT_BODY\n');
   for (const [name, prefix, newsletter, waline] of [
     ['root', '/', '', ''],
     ['root-comments', '/', '', 'https://comments.example.org'],
-    ['subpath', '/personal-website/', 'fixture-newsletter', 'https://comments.example.org'],
+    ['subpath', '/qiming-log/', 'fixture-newsletter', 'https://comments.example.org'],
   ]) {
     const dest = path.join(temp, name);
     const base = `https://site.example.org${prefix}`;
@@ -134,7 +134,7 @@ test('homepage, subscription and comments adapt to configuration', () => {
       if (waline) {
         const canonicalPath = new URL(post('link[rel="canonical"]').attr('href')).pathname;
         const expected = canonicalPath.endsWith('/regression/new-post/')
-          ? '/personal-website/posts/legacy/' : '/' + canonicalPath.slice(prefix.length);
+          ? '/archived-blog/posts/legacy/' : '/' + canonicalPath.slice(prefix.length);
         const init = post('script[type="module"]').text();
         const key = /\bpath:\s*["']([^"']+)["']/.exec(init)?.[1];
         assert.equal(key, expected, file);
