@@ -115,6 +115,10 @@ test('homepage, subscription and comments adapt to configuration', () => {
   const featured = files(path.join(content, 'posts'), '.md').filter(f => metadata(f).featured && !metadata(f).draft);
   for (const { dest, prefix, newsletter, waline } of builds) {
     const home = load(readFileSync(path.join(dest, 'index.html'), 'utf8'));
+    assert.equal(home('header .logo > a').text().trim(), '骐铭');
+    assert.equal(home('header img').length, 0);
+    assert.equal(home('.personal-hero img').length, 1);
+    assert.equal(home('main h1').length, 1);
     assert.equal(home('.selected-note').length, Math.min(3, featured.length));
     for (const entry of home('.selected-note').toArray()) {
       assert.equal(home(entry).find('a').length, 1);
