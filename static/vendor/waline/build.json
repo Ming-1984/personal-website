@@ -1,0 +1,10 @@
+{
+  "package": "@waline/client@3.16.3",
+  "exports": [
+    "init"
+  ],
+  "excludedWidgets": [
+    "UserList",
+    "RecentComments"
+  ]
+}

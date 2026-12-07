@@ -1,0 +1,124 @@
+# Local preview base URL. Override this at deploy time with --baseURL.
+baseURL: "http://127.0.0.1:1313/"
+relativeURLs: false
+canonifyURLs: false
+locale: "zh-Hans-CN"
+defaultContentLanguage: "zh"
+title: "渺小与宏观的共振"
+theme: "PaperMod"
+hasCJKLanguage: true
+enableRobotsTXT: true
+enableEmoji: false
+pagination:
+  pagerSize: 10
+
+cascade:
+  - params:
+      hiddenInRss: true
+      searchHidden: true
+      comments: false
+      hidemeta: true
+    target:
+      path: "{about,projects,privacy,subscribe,search,archives}"
+
+taxonomies:
+  category: categories
+  tag: tags
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
+
+menu:
+  main:
+    - identifier: posts
+      name: 文章
+      url: posts/
+      weight: 10
+    - identifier: topics
+      name: 主题
+      url: tags/
+      weight: 20
+    - identifier: archives
+      name: 归档
+      url: archives/
+      weight: 30
+    - identifier: about
+      name: 关于
+      url: about/
+      weight: 40
+    - identifier: search
+      name: 搜索
+      url: search/
+      weight: 50
+    - identifier: subscribe
+      name: 订阅
+      url: subscribe/
+      weight: 60
+
+params:
+  author: "骐铭"
+  description: "追寻内容大于形式的创造，渺小与宏观的共振。"
+  keywords: [个人博客, 思考, 创造, 创业, 工程]
+  dateFormat: "2006年1月2日"
+  schema:
+    publisherType: "Person"
+    sameAs: ["https://github.com/Ming-1984"]
+  images: ["images/social-card.png"]
+  label:
+    text: "骐铭"
+    icon: "/images/qiming-avatar.jpg"
+    iconHeight: 38
+  defaultTheme: light
+  disableThemeToggle: false
+  hideFooter: true
+  ShowReadingTime: true
+  ShowShareButtons: false
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: false
+  ShowCodeCopyButtons: true
+  ShowWordCount: false
+  ShowRssButtonInSectionTermList: true
+  ShowToc: true
+  TocOpen: false
+  comments: true
+  hidemeta: false
+  hideSummary: false
+  mainSections: [posts]
+
+  waline:
+    serverURL: ""
+    lang: zh-CN
+    pageview: false
+    comment: true
+
+  newsletter:
+    buttondownUsername: ""
+
+  assets:
+    disableHLJS: true
+    disableFingerprinting: false
+    theme_color: "#f5f5f3"
+    msapplication_TileColor: "#f5f5f3"
+    favicon: "icons/favicon-32.png"
+    favicon16x16: "icons/favicon-16.png"
+    favicon32x32: "icons/favicon-32.png"
+    apple_touch_icon: "icons/apple-touch-icon.png"
+    safari_pinned_tab: "icons/icon.svg"
+
+markup:
+  highlight:
+    noClasses: false
+  goldmark:
+    renderer:
+      unsafe: false
+
+privacy:
+  googleAnalytics:
+    disable: true
+
+services:
+  googleAnalytics:
+    ID: ""

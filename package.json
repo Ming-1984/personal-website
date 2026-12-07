@@ -1,0 +1,34 @@
+{
+  "name": "qiming-personal-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "骐铭的个人网站，基于 Hugo、PaperMod 和可选的 Waline 评论。",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/site.mjs dev",
+    "build": "node scripts/site.mjs build",
+    "check": "node --test tests/site.test.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "audit": "audit-ci --config audit-ci.json",
+    "comments:start": "docker compose --env-file .env up -d --wait",
+    "comments:stop": "docker compose stop",
+    "comments:status": "node scripts/comments.mjs status",
+    "comments:backup": "node scripts/comments.mjs backup",
+    "comments:restore": "node scripts/comments.mjs restore",
+    "comments:check": "node --test tests/comments.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@waline/client": "^3.16.3",
+    "audit-ci": "^7.1.1",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "esbuild": "^0.28.2",
+    "fast-xml-parser": "^5.12.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  }
+}

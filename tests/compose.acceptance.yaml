@@ -1,0 +1,27 @@
+services:
+  waline-db:
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes: !override
+      - ./database/waline:/docker-entrypoint-initdb.d:ro
+  waline:
+    ports: !override
+      - "127.0.0.1:18360:8360"
+    environment:
+      SITE_URL: http://127.0.0.1:1313
+      SERVER_URL: http://127.0.0.1:18360
+      SECURE_DOMAINS: 127.0.0.1,localhost
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SENDER_EMAIL: robot@example.test
+      SENDER_NAME: Acceptance
+      AUTHOR_EMAIL: owner@example.test
+      IPQPS: "0"
+      COMMENT_AUDIT: "true"
+  mailpit:
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "127.0.0.1:18025:8025"

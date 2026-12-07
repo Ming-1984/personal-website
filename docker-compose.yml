@@ -1,0 +1,61 @@
+services:
+  waline-db:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${WALINE_DB_NAME:-waline}
+      POSTGRES_USER: ${WALINE_DB_USER:-waline}
+      POSTGRES_PASSWORD: ${WALINE_DB_PASSWORD:?Set WALINE_DB_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    volumes:
+      - waline-postgres-data:/var/lib/postgresql/data
+      - ./database/waline:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WALINE_DB_USER:-waline} -d ${WALINE_DB_NAME:-waline}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  waline:
+    image: lizheming/waline:1.43.4@sha256:a0889757b9d0ffe4a6730440000e84ad0fe7ae93f572f93d03218390447c78c0
+    restart: unless-stopped
+    depends_on:
+      waline-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WALINE_PORT:-8360}:8360"
+    environment:
+      TZ: Asia/Shanghai
+      PG_HOST: waline-db
+      PG_PORT: 5432
+      PG_DB: ${WALINE_DB_NAME:-waline}
+      PG_USER: ${WALINE_DB_USER:-waline}
+      PG_PASSWORD: ${WALINE_DB_PASSWORD}
+      PG_PREFIX: wl_
+      JWT_TOKEN: ${WALINE_JWT_TOKEN:?Set WALINE_JWT_TOKEN in .env}
+      SITE_NAME: ${WALINE_SITE_NAME}
+      SITE_URL: ${WALINE_SITE_URL}
+      SERVER_URL: ${WALINE_BROWSER_URL}
+      SECURE_DOMAINS: ${WALINE_SECURE_DOMAINS}
+      COMMENT_AUDIT: ${COMMENT_AUDIT:-true}
+      DISABLE_USERAGENT: "true"
+      DISABLE_REGION: "true"
+      IPQPS: "60"
+      AUTHOR_EMAIL: ${AUTHOR_EMAIL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SENDER_EMAIL: ${SENDER_EMAIL:-}
+      SENDER_NAME: ${SENDER_NAME:-}
+      AKISMET_KEY: "false"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8360/api/comment?path=%2F',{headers:{Origin:process.env.SITE_URL}}).then(async r=>{if(!r.ok||(await r.json()).errno!==0)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  waline-postgres-data:

@@ -1,0 +1,58 @@
+{{ define "main" }}
+<article class="subscribe-page">
+  <header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="page-description">{{ . }}</p>{{ end }}
+  </header>
+
+  <div class="subscribe-content">
+    {{- $buttondownUsername := site.Params.newsletter.buttondownUsername -}}
+    {{- if $buttondownUsername }}
+    <p>留下邮箱，之后发布新文章时会收到通知。首次订阅需要点击确认邮件中的链接。</p>
+
+    <form
+      class="newsletter-form"
+      action="https://buttondown.com/api/emails/embed-subscribe/{{ $buttondownUsername }}"
+      method="post"
+    >
+      <label for="newsletter-email">邮箱地址</label>
+      <div class="newsletter-form-row">
+        <input id="newsletter-email" name="email" type="email" autocomplete="email" required>
+        <input type="hidden" name="embed" value="1">
+        <input type="hidden" name="tag" value="blog">
+        <button type="submit">订阅更新</button>
+      </div>
+      <p class="subscribe-note">由 Buttondown 处理订阅和退订。提交后请查收确认邮件。<a href="{{ "privacy/" | relURL }}">隐私说明</a></p>
+    </form>
+    {{- else }}
+    <p>使用 RSS 阅读器订阅，新文章发布后会出现在你的阅读列表中。</p>
+    {{- end }}
+
+    <div class="rss-fallback">
+      <p class="subscribe-note">使用 RSS 阅读器：</p>
+      <div class="feed-address">
+        <code id="feed-address">{{ "index.xml" | absURL }}</code>
+        <button type="button" id="copy-feed" title="复制 RSS 地址" aria-live="polite">复制地址</button>
+      </div>
+      <a class="feed-link" href="{{ "index.xml" | absURL }}">直接打开 RSS 源</a>
+    </div>
+  </div>
+
+  <script>
+    const copyButton = document.querySelector("#copy-feed");
+    const feedAddress = document.querySelector("#feed-address");
+
+    copyButton?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(feedAddress.textContent);
+        copyButton.textContent = "已复制";
+        window.setTimeout(() => {
+          copyButton.textContent = "复制地址";
+        }, 1600);
+      } catch {
+        copyButton.textContent = "请手动复制";
+      }
+    });
+  </script>
+</article>
+{{ end }}

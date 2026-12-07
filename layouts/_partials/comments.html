@@ -1,0 +1,31 @@
+<aside class="article-follow" aria-label="继续阅读">
+  <p>如果这些思考对你有帮助，可以<a href="{{ "subscribe/" | relURL }}">订阅后续更新</a>。</p>
+</aside>
+{{- with site.Params.waline.serverURL -}}
+<section class="comments waline-comments" aria-label="文章留言">
+  <h2>留言</h2>
+  <p class="subscribe-note">留言审核后展示。邮箱为选填，用于接收回复；提交即表示你已阅读<a href="{{ "privacy/" | relURL }}">隐私说明</a>。</p>
+  <div id="waline"></div>
+  <noscript>留言需要启用 JavaScript。你也可以通过<a href="{{ "about/" | relURL }}">关于页</a>联系我。</noscript>
+  <link rel="stylesheet" href="{{ "vendor/waline/waline.css" | relURL }}">
+  <script type="module">
+    import { init } from {{ "vendor/waline/waline.js" | relURL | jsonify | safeJS }};
+    init({
+      el: "#waline",
+      serverURL: {{ . | jsonify | safeJS }},
+      lang: "zh-CN",
+      path: {{ $.RelPermalink | jsonify | safeJS }},
+      dark: "html[data-theme='dark']",
+      meta: ["nick", "mail"],
+      requiredMeta: ["nick"],
+      locale: { placeholder: "欢迎交流。留言将在审核后公开。" },
+      pageview: false,
+      comment: true,
+      emoji: [],
+      imageUploader: false,
+      search: false,
+      reaction: false
+    });
+  </script>
+</section>
+{{- end -}}

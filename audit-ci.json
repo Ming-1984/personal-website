@@ -1,0 +1,12 @@
+{
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  "high": true,
+  "allowlist": [
+    {
+      "GHSA-7w94-hxwm-gg99": {
+        "active": true,
+        "notes": "UserList/RecentComments are excluded by esbuild; regression-tested. See SECURITY.md. Remove when upstream publishes a fixed client."
+      }
+    }
+  ]
+}
