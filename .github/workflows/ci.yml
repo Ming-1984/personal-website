@@ -35,9 +35,16 @@ jobs:
       - run: npm run assets
       - run: npm run audit
       - run: npm run check
-      - run: npm run build
+      - name: Build for GitHub Pages
         env:
-          SITE_URL: https://ming-1984.github.io/personal-website/
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: |
+          pages_host="${GITHUB_REPOSITORY_OWNER,,}.github.io"
+          site_path="/"
+          if [[ "${REPOSITORY_NAME,,}" != "$pages_host" ]]; then
+            site_path="/$REPOSITORY_NAME/"
+          fi
+          SITE_URL="https://$pages_host$site_path" npm run build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         with:
