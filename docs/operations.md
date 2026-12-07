@@ -1,0 +1,57 @@
+# 部署与运维
+
+## 边界
+
+前端由 Hugo 构建；Waline 是独立评论服务，PostgreSQL 是唯一评论数据源。Buttondown 管理邮箱订阅、确认与退订。项目不再维护内容导入器、自制压测器或独立订阅后台。
+
+`npm run dev` 读取 `.env`，探测本地 Waline。失败只关闭评论，不影响 newsletter 配置；不会自动等待数据库或拉取镜像。生产构建只接受显式 `SITE_URL` 和公开 HTTPS `WALINE_URL`，不会沿用本地 `WALINE_BROWSER_URL`。不要将私密值放入 `HUGO_PARAMS_*`。
+
+## 初始化
+
+复制 `.env.example` 为 `.env`，为数据库密码和 JWT 分别生成随机值：
+
+```sh
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+npm run comments:start
+```
+
+数据使用持久卷。默认目录名下卷名为 `personal-website_waline-postgres-data`；改变 Compose project name 或目录名会创建不同卷，迁移前应核对实际挂载。
+
+首个注册账号成为管理员。请自行在 `/ui` 注册并保存凭据，完成本地账号设置后再公开后端。`npm run comments:status` 只显示配置状态，不打印密钥。
+
+## 旧本机数据库迁移
+
+官方初始化 SQL 只对空数据卷生效，已有卷不会重新初始化。旧库需先备份，再执行无损兼容迁移：
+
+```sh
+npm run comments:backup
+docker compose exec -T waline-db psql -U waline -d waline -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/002-legacy-compatibility.sql
+```
+
+若修改过库名/用户名，替换对应参数。迁移只补充字段、拓宽头像字段和建立索引。升级上游前先检查 schema 变更，在恢复副本上验证。
+
+## 备份与恢复
+
+`npm run comments:backup` 使用容器内的 `pg_dump --format=custom`，通过二进制文件句柄保存到 `.local/backups/`，避免 PowerShell 文本重定向破坏归档。
+
+```sh
+npm run comments:restore -- .local/backups/your-backup.dump --database waline_restore_20261207
+```
+
+恢复仅创建新数据库，同名库或当前使用的库会被拒绝。核对恢复库的表、评论和账号后，才在维护窗口调整 `WALINE_DB_NAME` 并重启，保留原库直到验收完成。恢复失败可能留下部分恢复的新库，先检查原因再处理。
+
+备份含账号、邮箱和评论等私密数据，须另行保存在受控位置。停止正常站点用 `npm run comments:stop`，不要用 `docker compose down --volumes`。测试只清理带随机后缀的独立验收项目。
+
+## 验收
+
+`npm run comments:check` 使用 PostgreSQL tmpfs 和 Mailpit，验证投稿、审核、作者通知及备份恢复。测试端口 `18360`、`18025` 必须空闲。测试不读取本机 SMTP 凭据，不向真实邮箱发信。
+
+Mailpit 成功只能证明集成流程。QQ SMTP 必须使用真实配置做一次收信验收，由邮箱主人确认到达。
+
+## 公开后端和 Pages
+
+服务器部署 Waline / PostgreSQL，数据库保持内部网络隔离，Waline 放在 HTTPS 反向代理后。更新 `WALINE_SITE_URL`、`WALINE_BROWSER_URL`（外部 HTTPS 地址）和 `WALINE_SECURE_DOMAINS`，安全域名同时包含站点和评论域名。
+
+完成管理员、SMTP 和恢复演练后，才为 Pages 配置公开 `WALINE_URL`。密钥只在后端 secret store。仓库开源不自动代表线上部署；先开启 Pages 的 GitHub Actions source，再手动运行部署工作流。
+
+没有 `WALINE_URL` 时不加载评论客户端，没有 newsletter 用户名时保留 RSS。自定义域名从 Pages 的实际配置生成 canonical、RSS 和资源地址。
