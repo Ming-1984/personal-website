@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync, existsSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -45,6 +45,16 @@ before(() => {
   }
 });
 after(() => rmSync(temp, { recursive: true, force: true }));
+
+test('site and comment commands run when invoked via a linked directory', () => {
+  const linked = path.join(temp, 'linked-scripts');
+  symlinkSync(path.join(root, 'scripts'), linked, process.platform === 'win32' ? 'junction' : 'dir');
+  for (const name of ['site.mjs', 'comments.mjs']) {
+    const result = spawnSync(process.execPath, [path.join(linked, name), 'unknown'], { encoding: 'utf8' });
+    assert.equal(result.status, 1, name);
+    assert.match(result.stderr, /Usage:/);
+  }
+});
 
 test('production URLs reject local addresses, insecure URLs and embedded credentials', () => {
   for (const url of ['http://site.example.org', 'https://localhost', 'https://127.0.0.1', 'https://[::1]', 'https://user:password@site.example.org', 'https://site.example.org/?x=1']) {
