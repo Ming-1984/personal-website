@@ -1,5 +1,9 @@
 # Contributing
 
+All changes go through a pull request. Only the owner may merge after reviewing
+the change and passing required CI; neither a passing check nor a bot update is
+merge authorization. See [repository security](docs/repository-security.md).
+
 Clone with `--recurse-submodules`, install the pinned Hugo and Node.js 24, then run:
 
 ```sh
