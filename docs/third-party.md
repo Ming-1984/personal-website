@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Hugo | `.hugo-version`：0.171.1 | Apache-2.0，静态构建 |
 | PaperMod | 子模块提交 `118119693d8b5ac211b939775678310973bcb232` | MIT，保持上游原样 |
-| Waline server | `lizheming/waline:1.43.4`，Compose 固定 digest | 上游 GPL-2.0，独立后端 |
+| Waline server | `lizheming/waline:1.43.9`，Compose 固定 digest | 上游 GPL-2.0，独立后端 |
 | PostgreSQL schema | [上游提交 c4b0f1e](https://github.com/walinejs/waline/blob/c4b0f1ebb9a7970d36493d4c3580f3f43e098fa5/assets/waline.pgsql) | 原样收录 `database/waline/001-schema.sql`，同目录保留上游许可证 |
 | Waline client | npm `@waline/client@3.16.3`，见 lockfile | MIT，只打包官方 `init` 入口 |
 | PostgreSQL | `postgres:16-alpine`，Compose 固定 digest | PostgreSQL License，评论存储 |

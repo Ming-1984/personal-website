@@ -30,6 +30,8 @@ docker compose exec -T waline-db psql -U waline -d waline -v ON_ERROR_STOP=1 -f 
 
 若修改过库名/用户名，替换对应参数。迁移只补充字段、拓宽头像字段和建立索引。升级上游前先检查 schema 变更，在恢复副本上验证。
 
+Dependabot 会跟踪镜像更新，但 PostgreSQL 跨大版本升级必须单独规划 `pg_upgrade` 或逻辑备份迁移，因此不自动提出这类替换。补丁更新仍按验收结果处理。
+
 ## 备份与恢复
 
 `npm run comments:backup` 使用容器内的 `pg_dump --format=custom`，通过二进制文件句柄保存到 `.local/backups/`，避免 PowerShell 文本重定向破坏归档。
