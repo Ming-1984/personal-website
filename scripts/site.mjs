@@ -1,10 +1,16 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { config } from 'dotenv';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
+
+export function isCommandEntry(moduleURL) {
+  const entry = process.argv[1];
+  return Boolean(entry && existsSync(entry) &&
+    realpathSync.native(entry) === realpathSync.native(fileURLToPath(moduleURL)));
+}
 export const hugoVersion = readFileSync(path.join(root, '.hugo-version'), 'utf8').trim();
 export const hugo = process.env.HUGO_BIN ||
   (existsSync(path.join(root, '.local/tools/hugo', process.platform === 'win32' ? 'hugo.exe' : 'hugo'))
@@ -82,6 +88,6 @@ async function main() {
   process.on('SIGTERM', () => child.kill('SIGTERM'));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isCommandEntry(import.meta.url)) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
