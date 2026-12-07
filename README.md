@@ -2,6 +2,8 @@
 
 骐铭的个人网站。追寻内容大于形式的创造，渺小与宏观的共振。
 
+[阅读 qiming-log](https://ming-1984.github.io/qiming-log/) · [订阅 RSS](https://ming-1984.github.io/qiming-log/index.xml)
+
 基于 [Hugo](https://gohugo.io/) 和 [PaperMod](https://github.com/adityatelange/hugo-PaperMod)。Markdown 写作，原生 RSS、归档、标签和搜索；可选 [Waline](https://waline.js.org/) 评论和 [Buttondown](https://buttondown.com/) 邮箱订阅。
 
 ## 本地预览
@@ -9,8 +11,8 @@
 需要 Node.js 24、Git 和 [.hugo-version](.hugo-version) 指定版本的 Hugo。Hugo 0.170 起标准版包含原 Extended 的图像能力，无需单独安装 Extended，见 [官方安装文档](https://gohugo.io/installation/)。
 
 ```sh
-git clone --recurse-submodules https://github.com/Ming-1984/personal-website.git
-cd personal-website
+git clone --recurse-submodules https://github.com/Ming-1984/qiming-log.git
+cd qiming-log
 npm ci
 npm run assets
 npm run dev
@@ -40,16 +42,16 @@ npm run audit
 npm run check
 ```
 
-检查在临时目录模拟根域名和 `/personal-website/` 子路径部署，验证内部链接、图标、结构化数据、订阅配置、RSS/搜索一致性和草稿隔离。测试额外加入公开文章，确保新增文章不受历史数量限制。
+检查在临时目录模拟根域名和 `/qiming-log/` 子路径部署，验证内部链接、图标、结构化数据、订阅配置、RSS/搜索一致性和草稿隔离。测试额外加入公开文章，确保新增文章不受历史数量限制。
 
 生产构建必须显式提供 HTTPS 地址：
 
 ```powershell
-$env:SITE_URL = "https://ming-1984.github.io/personal-website/"
+$env:SITE_URL = "https://ming-1984.github.io/qiming-log/"
 npm run build
 ```
 
-Linux/macOS：`SITE_URL=https://ming-1984.github.io/personal-website/ npm run build`。输出为 `public/`，不提交生成目录。生产构建拒绝本机、HTTP 和含凭据的 URL，将 Hugo 警告视为失败。
+Linux/macOS：`SITE_URL=https://ming-1984.github.io/qiming-log/ npm run build`。输出为 `public/`，不提交生成目录。生产构建拒绝本机、HTTP 和含凭据的 URL，将 Hugo 警告视为失败。
 
 ## 评论与邮件
 

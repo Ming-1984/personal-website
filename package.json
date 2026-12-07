@@ -1,5 +1,5 @@
 {
-  "name": "qiming-personal-website",
+  "name": "qiming-log",
   "version": "1.0.0",
   "private": true,
   "description": "骐铭的个人网站，基于 Hugo、PaperMod 和可选的 Waline 评论。",
