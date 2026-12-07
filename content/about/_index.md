@@ -18,16 +18,15 @@ hiddenInRss: true
 
 ## 在这里阅读
 
-- **创业与组织**：资源、执行力、团队和体系的关系。
-- **个人思考**：时间、注意力、判断和成长。
-- **工程与创造**：在实践中检验想法，再把经验变成可以复用的方法。
+- **创业与组织**。从[《执行力的原动力》]({{< relref "/posts/思考与复盘/af1528544e98.md" >}})读起，看个人动力、团队和体系的关系。
+- **个人选择与成长**。从[《把时间押在真实世界上》]({{< relref "/posts/思考与复盘/69615b262953.md" >}})读起，谈时间、判断和选择。
 
-你可以从首页的精选文章开始，或通过主题和归档寻找感兴趣的内容。
+工程与创造也是我持续关注的方向。我关心一个想法怎样在实践中得到检验，以及哪些经验值得留下。你可以通过[主题导读]({{< relref "/topics.md" >}})继续阅读。
 
 ## 找到我
 
 - [GitHub](https://github.com/Ming-1984)
-- [通过 GitHub Discussions 交流](https://github.com/Ming-1984/personal-website/discussions)
+- [通过 GitHub Discussions 交流](https://github.com/Ming-1984/qiming-log/discussions)
 - [订阅文章](../subscribe/)
 
 > 追寻内容大于形式的创造，渺小与宏观的共振。

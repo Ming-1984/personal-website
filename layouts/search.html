@@ -1,0 +1,14 @@
+{{ define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  <p class="post-description">{{ .Description }}</p>
+</header>
+
+<div id="searchbox" class="searchbox" role="search" aria-label="站内搜索" hidden>
+  <input id="searchInput" type="search" aria-label="搜索文章" placeholder="输入关键词" autocomplete="off" maxlength="64">
+  <p id="search-status" role="status"></p>
+  <ul id="searchResults" class="searchResults" aria-label="搜索结果"></ul>
+</div>
+<noscript><p>站内搜索需要启用 JavaScript。</p></noscript>
+<p class="post-content"><a href="{{ "posts/" | relURL }}">浏览全部文章</a></p>
+{{ end }}

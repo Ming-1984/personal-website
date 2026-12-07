@@ -27,4 +27,4 @@ GitHub 上有两组独立且已启用的规则，覆盖 `main` 和默认分支�
 
 后续增加协作者、修改 Actions 来源或升级 Hugo setup action 时，应同时复查有效规则和 Actions allowlist。不要仅凭某个 JSON 文件或页面截图判断保护已生效，应读取 GitHub 的 `rules/branches/main`、协作者权限及 Actions 配置确认。
 
-设置入口：[规则集](https://github.com/Ming-1984/personal-website/settings/rules)、[Actions](https://github.com/Ming-1984/personal-website/settings/actions)。
+设置入口：[规则集](https://github.com/Ming-1984/qiming-log/settings/rules)、[Actions](https://github.com/Ming-1984/qiming-log/settings/actions)。

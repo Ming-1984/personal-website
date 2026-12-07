@@ -1,4 +1,4 @@
 ---
-title: "主题"
-description: "按主题查看文章。"
+title: "分类"
+description: "按分类浏览文章。"
 ---

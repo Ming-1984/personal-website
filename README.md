@@ -2,6 +2,8 @@
 
 骐铭的个人网站。追寻内容大于形式的创造，渺小与宏观的共振。
 
+[阅读 qiming-log](https://ming-1984.github.io/qiming-log/) · [订阅 RSS](https://ming-1984.github.io/qiming-log/index.xml)
+
 基于 [Hugo](https://gohugo.io/) 和 [PaperMod](https://github.com/adityatelange/hugo-PaperMod)。Markdown 写作，原生 RSS、归档、标签和搜索；可选 [Waline](https://waline.js.org/) 评论和 [Buttondown](https://buttondown.com/) 邮箱订阅。
 
 ## 本地预览
@@ -9,8 +11,8 @@
 需要 Node.js 24、Git 和 [.hugo-version](.hugo-version) 指定版本的 Hugo。Hugo 0.170 起标准版包含原 Extended 的图像能力，无需单独安装 Extended，见 [官方安装文档](https://gohugo.io/installation/)。
 
 ```sh
-git clone --recurse-submodules https://github.com/Ming-1984/personal-website.git
-cd personal-website
+git clone --recurse-submodules https://github.com/Ming-1984/qiming-log.git
+cd qiming-log
 npm ci
 npm run assets
 npm run dev
@@ -26,7 +28,9 @@ npm run dev
 hugo new content posts/my-new-article.md
 ```
 
-按 [archetypes/posts.md](archetypes/posts.md) 填写标题、日期、摘要、描述和标签，审核后将 `draft` 改为 `false`。首页最多展示 3 篇 `featured: true` 的文章，按 `featuredOrder` 排序。现有文章地址保持不变。
+按 [archetypes/posts.md](archetypes/posts.md) 填写标题、发布日期、摘要、描述和标签。标题由模板渲染，正文从首段或二级标题开始。预览时检查手机上的首屏和目录，核对引文、时间与署名。私密草稿应留在本地，公开仓库里的 Markdown 可直接阅读。
+
+审核后将 `draft` 改为 `false`，文章会进入归档、搜索和 RSS。首页按发布日期展示最近 3 篇文章，同时按 `featuredOrder` 展示最多 3 篇 `featured: true` 的代表作和各自摘要。适合顺序阅读的文章可以编入[主题导读](content/topics.md)，用 Hugo 的 `relref` 链接原文。修订时更新 `lastmod` 并沿用原网址。
 
 引用外部事实时附上原始来源并区分个人观点。不要将内部文档或未经审核的素材直接放进 `content/`。旧批量导入和内容重写脚本已退役；构建、检查和资源生成不会重写文章。
 
@@ -38,16 +42,16 @@ npm run audit
 npm run check
 ```
 
-检查在临时目录模拟根域名和 `/personal-website/` 子路径部署，验证内部链接、图标、结构化数据、订阅配置、RSS/搜索一致性和草稿隔离。测试额外加入公开文章，确保新增文章不受历史数量限制。
+检查在临时目录模拟根域名和 `/qiming-log/` 子路径部署，验证内部链接、图标、结构化数据、订阅配置、RSS/搜索一致性和草稿隔离。测试额外加入公开文章，确保新增文章不受历史数量限制。
 
 生产构建必须显式提供 HTTPS 地址：
 
 ```powershell
-$env:SITE_URL = "https://ming-1984.github.io/personal-website/"
+$env:SITE_URL = "https://ming-1984.github.io/qiming-log/"
 npm run build
 ```
 
-Linux/macOS：`SITE_URL=https://ming-1984.github.io/personal-website/ npm run build`。输出为 `public/`，不提交生成目录。生产构建拒绝本机、HTTP 和含凭据的 URL，将 Hugo 警告视为失败。
+Linux/macOS：`SITE_URL=https://ming-1984.github.io/qiming-log/ npm run build`。输出为 `public/`，不提交生成目录。生产构建拒绝本机、HTTP 和含凭据的 URL，将 Hugo 警告视为失败。
 
 ## 评论与邮件
 

@@ -9,4 +9,6 @@ searchHidden: true
 comments: false
 hidemeta: true
 robotsNoIndex: true
+sitemap:
+  disable: true
 ---

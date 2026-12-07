@@ -15,7 +15,7 @@ node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('h
 npm run comments:start
 ```
 
-数据使用持久卷。默认目录名下卷名为 `personal-website_waline-postgres-data`；改变 Compose project name 或目录名会创建不同卷，迁移前应核对实际挂载。
+数据使用持久卷。在新克隆的 `qiming-log` 目录启动时，默认卷名是 `qiming-log_waline-postgres-data`。已有安装更改目录名称前，先用 `docker compose ls` 查看当前项目名，并将该名字填入本机 `.env` 的 `COMPOSE_PROJECT_NAME`。迁移后用 `docker compose ps -q waline-db` 核对数据库容器 ID，再启动或恢复服务。
 
 首个注册账号成为管理员。请自行在 `/ui` 注册并保存凭据，完成本地账号设置后再公开后端。`npm run comments:status` 只显示配置状态，不打印密钥。
 
@@ -52,8 +52,14 @@ Mailpit 成功只能证明集成流程。QQ SMTP 必须使用真实配置做一�
 
 ## 公开后端和 Pages
 
-服务器部署 Waline / PostgreSQL，数据库保持内部网络隔离，Waline 放在 HTTPS 反向代理后。更新 `WALINE_SITE_URL`、`WALINE_BROWSER_URL`（外部 HTTPS 地址）和 `WALINE_SECURE_DOMAINS`，安全域名同时包含站点和评论域名。
+服务器部署 Waline / PostgreSQL，数据库保持内部网络隔离，Waline 放在 HTTPS 反向代理后。`WALINE_BROWSER_URL` 填评论服务的外部 HTTPS 地址，`WALINE_SECURE_DOMAINS` 包含站点和评论服务的主机名。
 
-完成管理员、SMTP 和恢复演练后，才为 Pages 配置公开 `WALINE_URL`。密钥只在后端 secret store。仓库开源不自动代表线上部署；先开启 Pages 的 GitHub Actions source，再手动运行部署工作流。
+Waline 按文章相对于站点首页的路径识别评论，例如 `/posts/my-article/`。根域和 Pages 项目子路径使用同一标识。后端 `WALINE_SITE_URL` 填完整站点地址并省略末尾斜杠，例如 `https://ming-1984.github.io/qiming-log`。Waline 将这个地址、评论标识和 `#评论ID` 拼成通知链接。更换域名或站点前缀时同步更新后端地址，并从一封测试通知打开文章核对定位。
+
+如果某篇文章已有评论使用其他标识，可在恢复副本中核对旧标识，并在该文 front matter 填 `walinePath: "/archived-blog/posts/my-article/"`，逐字保留原路径、编码和末尾斜杠。部署前检查旧标识拼出的邮件地址。如果站点地址与标识重复包含同一前缀，应为该地址配置通往原文的重定向，并测试邮件定位。
+
+完成管理员、SMTP 和恢复演练后，再为 Pages 配置公开 `WALINE_URL`。密钥保存在后端 secret store。首次上线由所有者将 Pages 的 Source 设为 GitHub Actions。在 Settings → Environments → `github-pages` 的 Deployment branches and tags 选择 Selected branches and tags，只添加 Branch `main`。这个环境规则由 GitHub 执行，分支中的工作流修改无法改变它。由所有者从 Actions 对已审核合并的 `main` 手动运行部署。
+
+如需在 GitHub 环境层也逐次审批发布，可将 Required reviewers 设为 `Ming-1984`，允许所有者审批自己发起的部署，并关闭管理员绕过。配置后在环境设置中核对生效的分支和审批人。
 
 没有 `WALINE_URL` 时不加载评论客户端，没有 newsletter 用户名时保留 RSS。自定义域名从 Pages 的实际配置生成 canonical、RSS 和资源地址。
